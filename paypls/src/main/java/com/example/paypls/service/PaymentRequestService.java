@@ -1,5 +1,6 @@
 package com.example.paypls.service;
 
+import com.example.paypls.dto.request.CreatePaymentRequestDto;
 import com.example.paypls.entity.LinkedAccount;
 import com.example.paypls.entity.PaymentRequest;
 import com.example.paypls.enums.LinkStatus;
@@ -21,18 +22,18 @@ public class PaymentRequestService {
     private final LinkedAccountRepository linkedAccountRepository;
     private final PaymentRequestRepository paymentRequestRepository;
     private final SpendRuleEvaluator spendRuleEvaluator;
-    public PaymentRequest createPaymentRequest(Long childId, String payeeUpiId, String payeeName, BigDecimal amount, String category){
-        LinkedAccount linkedAccount=linkedAccountRepository.findByChildIdAndStatus(childId,LinkStatus.ACTIVE)
+    public PaymentRequest createPaymentRequest(CreatePaymentRequestDto createPaymentRequestDto){
+        LinkedAccount linkedAccount=linkedAccountRepository.findByChildIdAndStatus(createPaymentRequestDto.getChildId(), LinkStatus.ACTIVE)
                 .orElseThrow(()->new ResourceNotFoundException("No active parent linked to this child"));
-        boolean autoApprove=spendRuleEvaluator.shouldAutoApprove(childId,amount,category);
+        boolean autoApprove=spendRuleEvaluator.shouldAutoApprove(createPaymentRequestDto.getChildId(), createPaymentRequestDto.getAmount(), createPaymentRequestDto.getCategory());
         PaymentRequest paymentRequest=new PaymentRequest();
-        paymentRequest.setChildId(childId);
+        paymentRequest.setChildId(createPaymentRequestDto.getChildId());
         paymentRequest.setParentId(linkedAccount.getParentId());
-        paymentRequest.setPayeeUpiId(payeeUpiId);
-        paymentRequest.setPayeeName(payeeName);
-        paymentRequest.setAmount(amount);
+        paymentRequest.setPayeeUpiId(createPaymentRequestDto.getPayeeUpiId());
+        paymentRequest.setPayeeName(createPaymentRequestDto.getPayeeName());
+        paymentRequest.setAmount(createPaymentRequestDto.getAmount());
         paymentRequest.setCreatedAt(LocalDateTime.now());
-        paymentRequest.setCategory(category);
+        paymentRequest.setCategory(createPaymentRequestDto.getCategory());
         paymentRequest.setExpiresAt(LocalDateTime.now().plusMinutes(2));
 
         if(autoApprove){

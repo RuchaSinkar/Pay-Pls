@@ -1,5 +1,7 @@
 package com.example.paypls.service;
 
+import com.example.paypls.dto.request.ConsumePairingCodeDto;
+import com.example.paypls.dto.response.PairingCodeResponseDto;
 import com.example.paypls.entity.LinkedAccount;
 import com.example.paypls.enums.LinkStatus;
 import com.example.paypls.exception.CodeExpiredException;
@@ -16,7 +18,7 @@ import java.util.Optional;
 @AllArgsConstructor
 public class AccountLinkingService {
     private final LinkedAccountRepository linkedAccountRepository;
-    public String generatePairingCode(Long parentId){
+    public PairingCodeResponseDto generatePairingCode(Long parentId){
         Optional<LinkedAccount> existingPending=linkedAccountRepository.findByParentIdAndStatus(parentId, LinkStatus.PENDING);
         LinkedAccount linkedAccount;
         if(existingPending.isPresent()){
@@ -31,23 +33,23 @@ public class AccountLinkingService {
         SecureRandom secureRandom=new SecureRandom();
         int number=secureRandom.nextInt(1_000_000);
         String code=String.format("%06d",number);
-
+        PairingCodeResponseDto pairingCodeResponseDto=new PairingCodeResponseDto();
         linkedAccount.setPairingCode(code);
         linkedAccount.setPairingCodeExpiresAt(LocalDateTime.now().plusMinutes(10));
-
         linkedAccountRepository.save(linkedAccount);
-
-        return code;
+        pairingCodeResponseDto.setPairingCode(code);
+        pairingCodeResponseDto.setExpiresAt(LocalDateTime.now().plusMinutes(10));
+        return pairingCodeResponseDto;
     }
 
-    public LinkedAccount consumePairingCode(String code, Long childId) throws CodeExpiredException {
-        Optional<LinkedAccount> existingLinkedAccount=linkedAccountRepository.findByPairingCode(code);
+    public LinkedAccount consumePairingCode(ConsumePairingCodeDto consumePairingCodeDto) throws CodeExpiredException {
+        Optional<LinkedAccount> existingLinkedAccount=linkedAccountRepository.findByPairingCode(consumePairingCodeDto.getCode());
         LinkedAccount linkedAccount;
         if(existingLinkedAccount.isEmpty()) throw new ResourceNotFoundException("Linked Account Not Found");
         else{
             linkedAccount=existingLinkedAccount.get();
             if(linkedAccount.getStatus().equals(LinkStatus.PENDING) && linkedAccount.getPairingCodeExpiresAt().isAfter(LocalDateTime.now())){
-                linkedAccount.setChildId(childId);
+                linkedAccount.setChildId(consumePairingCodeDto.getChildId());
                 linkedAccount.setStatus(LinkStatus.ACTIVE);
                 linkedAccount.setPairingCode(null);
                 linkedAccount.setPairingCodeExpiresAt(null);
