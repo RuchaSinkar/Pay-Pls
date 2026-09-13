@@ -21,4 +21,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<String> handleCodeExpiredException(CodeExpiredException ex){
         return ResponseEntity.status(HttpStatus.GONE).body(ex.getMessage());
     }
+    @ExceptionHandler(DuplicateResourceException.class)
+    public ResponseEntity<String> handleDuplicateResourceException(DuplicateResourceException ex){
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+    }
+    @ExceptionHandler(UnauthorizedAccessException.class)
+    public ResponseEntity<String> handleUnauthorizedAccessException(UnauthorizedAccessException ex){
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ex.getMessage());
+    }
+
 }

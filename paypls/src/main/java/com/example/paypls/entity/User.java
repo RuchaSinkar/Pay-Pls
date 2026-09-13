@@ -30,8 +30,13 @@ public class User {
     @Column(unique = true)
     private String phoneNumber;
 
+    @Column(unique = true)
+    private String email;
+
     @Enumerated(EnumType.STRING)
     private UserRole role;
+
+    private String fcmToken;
 
     @CreatedDate
     private LocalDateTime createdAt;

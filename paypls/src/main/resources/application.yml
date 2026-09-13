@@ -1,10 +1,21 @@
 spring:
   datasource:
-    url: jdbc:postgresql://<your-supabase-host>:6543/postgres?pgbouncer=true
-    username: <your-supabase-db-username>
-    password: <your-supabase-db-password>
+    url: jdbc:postgresql://aws-0-ap-south-1.pooler.supabase.com:6543/postgres?pgbouncer=true&prepareThreshold=0
+    username: postgres.cabljcweljlsloclsrvd
+    password: PayPlsApplicationRucha
     driver-class-name: org.postgresql.Driver
 
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ruchasinkar150406@gmail.com
+    password: dutzthqhcrygtmqb
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
   jpa:
     hibernate:
       ddl-auto: update
@@ -12,7 +23,15 @@ spring:
     properties:
       hibernate:
         format_sql: true
+        jdbc:
+          batch_size: 20
     open-in-view: false
 
-server:
-  port: 8080
+  server:
+    port: 8080
+
+jwt:
+  secret: thisisaverylongthirtytwocharacterspasswordgeneratedbyme-rucha
+  expiration: 86400000  # 24 hours, in milliseconds
+
+

@@ -12,7 +12,6 @@ import java.math.BigDecimal;
 @Getter
 @NoArgsConstructor
 public class CreatePaymentRequestDto {
-    @NotNull
     private Long childId;
     @NotBlank
     private String payeeUpiId;

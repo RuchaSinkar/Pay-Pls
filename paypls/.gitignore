@@ -31,3 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+src/main/resources/pay-pls-firebase-adminsdk-fbsvc-d86b3151f1.json
+
+src/main/resources/application.yml
